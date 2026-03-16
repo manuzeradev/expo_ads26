@@ -1,23 +1,40 @@
 import { useEffect, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Text, TextInput, View } from "react-native";
+import axios from 'axios';
 
 export default function Index() {
-  const [posts, setPosts] = useState<{id: number, title: string, body: string}[] | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [posts, setPosts] = useState<{id: number, name: string, username: string, email: string, phone: string}[] | null>(null);
 
   useEffect ( () => {
     const loadPosts = async () => {
-      const response = await fetch ('https://jsonplaceholder.typicode.com/posts')
-      const data = await response.json()
+      
+      //const response = await fetch ('https://jsonplaceholder.typicode.com/posts')
+      //const data = await response.json()
+      //https://jsonplaceholder.typicode.com/posts
+
+      const {data} = await axios.get ("https://jsonplaceholder.typicode.com/users")
       setPosts(data)
+      setLoading(false)
       console.log(data)
     }
     loadPosts()
   }, [])
-
-  //https://jsonplaceholder.typicode.com/posts
-
-  if (posts === null) return <View><Text>Aguarde...</Text></View>
   
+
+  const filteredPosts = posts?.filter(p => p.username.includes(search))
+  
+
+  if(loading) {
+    return (
+      <View>
+        <ActivityIndicator size="large"/>
+      <Text>Carregando...</Text>
+      </View>
+    )
+  }  
   return (
     <View
     style={{
@@ -27,15 +44,17 @@ export default function Index() {
     }}
     >
         <Text>Consumindo uma API</Text>
-
+        <TextInput value={search} onChangeText={setSearch} placeholder="Buscar..."></TextInput>
         <FlatList
-          data={posts}
+          data={filteredPosts}
           keyExtractor={(item) => item.id.toString()} 
           renderItem={({item}) => (
 
         <View>
-          <Text>{item.title}</Text>
-          <Text>{item.body}</Text>
+          <Text><strong>{item.username}</strong></Text>
+          <Text>{item.name}</Text>
+          <Text>{item.email}</Text>
+          <Text>{item.phone}</Text>
         </View>
               
   )} 
